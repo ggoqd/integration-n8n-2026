@@ -1,0 +1,58 @@
+# Общие настройки для обоих n8n-контейнеров (init и основной)
+x-n8n-env: &n8n-env
+  GENERIC_TIMEZONE: Asia/Yekaterinburg
+  TZ: Asia/Yekaterinburg
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}   # ключ шифрования credentials, одинаковый у обоих
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"     
+  STUDENT_USERNAME: ${STUDENT_USERNAME}
+  STUDENT_PASSWORD: ${STUDENT_PASSWORD}
+  HISTORY_DB_USER: ${DB_USER}
+  HISTORY_DB_PASSWORD: ${DB_PASSWORD}
+
+services:
+  # БД исторических данных
+  postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: history
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d history"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Одноразовый контейнер: создаёт credentials из .env и импортирует схему, затем завершается
+  n8n-init:
+    image: docker.n8n.io/n8nio/n8n:latest
+    environment: *n8n-env
+    entrypoint: ["/bin/sh", "/bootstrap/init.sh"]
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/bootstrap:ro
+
+  # Основной n8n: стартует только после успешного init
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: always
+    ports:
+      - "5678:5678"
+    environment: *n8n-env
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+      n8n-init:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  n8n_data:
