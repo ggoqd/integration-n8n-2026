@@ -1,0 +1,463 @@
+{
+  "name": "sync",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d35de3e8-8baa-4282-86e5-d0ecd2af51a3",
+      "name": "Расписание"
+    },
+    {
+      "parameters": {
+        "url": "http://77.67.89.207:8080/cms/spares",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount }}"
+                  }
+                ]
+              },
+              "limitPagesFetched": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        0
+      ],
+      "id": "4c043dd8-b742-471d-ae23-7d08aecdd30b",
+      "name": "CMS: получить детали",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CmsBasicAuth0001",
+          "name": "CMS Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b07b1c4-6cf4-4463-9acf-cae6cdcbee02",
+              "name": "syncStart",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        160,
+        0
+      ],
+      "id": "b454db55-4945-4e7a-a550-e3beef2cc5e9",
+      "name": "Начало"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "spares",
+          "mode": "list",
+          "cachedResultName": "spares"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "is_deleted": false,
+            "spare_code": "={{ $json.spareCode }}",
+            "spare_name": "={{ $json.spareName }}",
+            "spare_description": "={{ $json.spareDescription }}",
+            "spare_type": "={{ $json.spareType }}",
+            "spare_status": "={{ $json.spareStatus }}",
+            "price": "={{ $json.price }}",
+            "quantity": "={{ $json.quantity }}",
+            "updated_at": "={{ $json.updatedAt }}",
+            "last_seen_at": "={{ $('Начало').first().json.syncStart }}"
+          },
+          "matchingColumns": [
+            "spare_code"
+          ],
+          "schema": [
+            {
+              "id": "spare_code",
+              "displayName": "spare_code",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "spare_name",
+              "displayName": "spare_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "spare_description",
+              "displayName": "spare_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "spare_type",
+              "displayName": "spare_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "spare_status",
+              "displayName": "spare_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "is_deleted",
+              "displayName": "is_deleted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_seen_at",
+              "displayName": "last_seen_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "deleted_at",
+              "displayName": "deleted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        560,
+        0
+      ],
+      "id": "748061c5-2cbc-4a4e-ac6e-c34dd927d61a",
+      "name": "БД: сохранить",
+      "credentials": {
+        "postgres": {
+          "id": "PgHistory0000001",
+          "name": "Postgres (история)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE spares\nSET is_deleted = TRUE, deleted_at = NOW()\nWHERE is_deleted = FALSE\n  AND last_seen_at < '{{ $('Начало').first().json.syncStart }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        720,
+        0
+      ],
+      "id": "d4076e6a-312d-4f94-8bd2-41af619a554c",
+      "name": "БД: пометить удалённые",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "PgHistory0000001",
+          "name": "Postgres (история)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT spare_code, spare_name, spare_description, spare_type,\n       spare_status, price, quantity, updated_at\nFROM spares\nORDER BY spare_code;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        896,
+        0
+      ],
+      "id": "e75c8075-035c-46fa-8a8d-753cd6c0fe41",
+      "name": "БД: все записи",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "PgHistory0000001",
+          "name": "Postgres (история)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cols = ['spare_code', 'spare_name', 'spare_description', 'spare_type',\n              'spare_status', 'price', 'quantity', 'updated_at'];\n\nconst clean = v => String(v ?? '').replace(/[;\\r\\n]/g, ' ');\n\nconst lines = $input.all().map(item => cols.map(c => clean(item.json[c])).join(';'));\n\nreturn [{ json: { csv: lines.join('\\n'), rows: lines.length } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "2cf6ed61-2103-4007-a3ad-01a6fa08b7eb",
+      "name": "Собрать CSV"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://77.67.89.207:8080/auth/token",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "username",
+              "value": "={{ $env.STUDENT_USERNAME }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $env.STUDENT_PASSWORD }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "f97daaa7-d0f0-4089-b422-f8cab21ea995",
+      "name": "Получить токен"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://77.67.89.207:8080/report/csv",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Получить токен').first().json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/csv",
+        "body": "={{ $('Собрать CSV').first().json.csv }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1536,
+        0
+      ],
+      "id": "e2330e34-900d-4f25-9ad2-6a586394372d",
+      "name": "Отправить CSV"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Расписание": {
+      "main": [
+        [
+          {
+            "node": "Начало",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CMS: получить детали": {
+      "main": [
+        [
+          {
+            "node": "БД: сохранить",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Начало": {
+      "main": [
+        [
+          {
+            "node": "CMS: получить детали",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: сохранить": {
+      "main": [
+        [
+          {
+            "node": "БД: пометить удалённые",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: пометить удалённые": {
+      "main": [
+        [
+          {
+            "node": "БД: все записи",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: все записи": {
+      "main": [
+        [
+          {
+            "node": "Собрать CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Собрать CSV": {
+      "main": [
+        [
+          {
+            "node": "Получить токен",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Получить токен": {
+      "main": [
+        [
+          {
+            "node": "Отправить CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b0c9e449-8661-4d09-8262-929eaf945f86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41bd0b840fd100fc49ef86a3af47b8fdaad03b977a8bf5b74eece57bd7f8a36f"
+  },
+  "nodeGroups": [],
+  "id": "9jNs8AxLvPlrZUf3",
+  "tags": []
+}
