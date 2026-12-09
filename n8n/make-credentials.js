@@ -1,9 +1,9 @@
 // Формирует файл credentials для n8n из переменных окружения (.env).
 // ID фиксированные: на них ссылаются узлы в схеме workflows/sync.json.
 const e = process.env;
-const required = ['STUDENT_USERNAME', 'STUDENT_PASSWORD', 'HISTORY_DB_USER', 'HISTORY_DB_PASSWORD'];
+const required = ['API_BASE_URL', 'STUDENT_USERNAME', 'STUDENT_PASSWORD', 'HISTORY_DB_USER', 'HISTORY_DB_PASSWORD'];
 for (const k of required) {
-  if (!e[k] || e[k] === 'CHANGE_ME') {
+  if (!e[k] || e[k].includes('CHANGE_ME')) {
     console.error(`[init] Не задана переменная ${k} — заполните .env`);
     process.exit(1);
   }

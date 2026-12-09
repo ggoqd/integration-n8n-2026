@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "url": "http://77.67.89.207:8080/cms/spares",
+        "url": "={{ $env.API_BASE_URL }}/cms/spares",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBasicAuth",
         "sendQuery": true,
@@ -302,7 +302,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://77.67.89.207:8080/auth/token",
+        "url": "={{ $env.API_BASE_URL }}/auth/token",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -330,7 +330,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://77.67.89.207:8080/report/csv",
+        "url": "={{ $env.API_BASE_URL }}/report/csv",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

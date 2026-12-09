@@ -3,7 +3,8 @@ x-n8n-env: &n8n-env
   GENERIC_TIMEZONE: Asia/Yekaterinburg
   TZ: Asia/Yekaterinburg
   N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}   # ключ шифрования credentials, одинаковый у обоих
-  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"     
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" 
+  API_BASE_URL: ${API_BASE_URL}    
   STUDENT_USERNAME: ${STUDENT_USERNAME}
   STUDENT_PASSWORD: ${STUDENT_PASSWORD}
   HISTORY_DB_USER: ${DB_USER}
